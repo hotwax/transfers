@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import { computed, onBeforeMount, onMounted, onUnmounted, ref } from "vue";
 import { IonApp, IonRouterOutlet, loadingController } from "@ionic/vue";
-import { emitter, FastTravel, logger, translate, useSessionChangeAlert } from "@common"
+import { emitter, FastTravel, logger, translate, useSessionChangeAlert, useAppUpdate } from "@common"
 import { Settings } from 'luxon'
 import { useAuth } from "@common/composables/useAuth";
 import { useUserStore } from "@/store/user";
@@ -54,7 +54,11 @@ onBeforeMount(() => {
   emitter.on('dismissLoader', dismissLoader);
 })
 
+// Shows the framework's update toast; it never reloads on its own, so unsaved work is safe.
+const { startAppUpdateWatch } = useAppUpdate();
+
 onMounted(async () => {
+  startAppUpdateWatch();
   if (userProfile.value) {
     // Luxon timezone should be set with the user's selected timezone
     userProfile.value.timeZone && (Settings.defaultZone = userProfile.value.timeZone);

@@ -11,10 +11,6 @@ import { useInventoryTransferStore } from "@/store/inventoryTransfer";
 interface UserState {
   permissions: any[]
   current: any
-  pwaState: {
-    updateExists: boolean
-    registration: any
-  }
   timeZones: any[]
   oms: any
   // The app version this deployment is pinned to. undefined = not resolved yet, "" = no version
@@ -26,10 +22,6 @@ export const useUserStore = defineStore("user", {
   state: (): UserState => ({
     permissions: [],
     current: {},
-    pwaState: {
-      updateExists: false,
-      registration: null
-    },
     timeZones: [],
     oms: "",
     appVersion: undefined
@@ -43,9 +35,6 @@ export const useUserStore = defineStore("user", {
     },
     getUserProfile(state: UserState) {
       return state.current
-    },
-    getPwaState(state: UserState) {
-      return state.pwaState
     },
     hasPermission: (state: UserState) => (permissionId: string): boolean => {
       const permissions = state.permissions;
@@ -74,14 +63,6 @@ export const useUserStore = defineStore("user", {
     },
     setPermissionsState(payload: any) {
       this.permissions = payload
-    },
-    setPwaState(payload: any) {
-      this.pwaState.registration = payload.registration
-      this.pwaState.updateExists = payload.updateExists
-    },
-    updatePwaState(payload: any) {
-      this.pwaState.registration = payload.registration;
-      this.pwaState.updateExists = payload.updateExists;
     },
     async fetchUserProfile() {
       try {
