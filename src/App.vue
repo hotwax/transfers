@@ -1,14 +1,21 @@
 <template>
   <ion-app data-testid="app-root">
     <ion-router-outlet data-testid="app-router-outlet" />
+    <ion-toast
+      v-if="isAuthenticated && $route.path !== '/login' && inventoryUrl"
+      :is-open="showInventoryNotice"
+      :message="translate('Manage transfers in the new Inventory app.')"
+      :buttons="inventoryNoticeButtons"
+      @didDismiss="dismissInventoryNotice"
+    />
     <FastTravel current-app="transfers" />
   </ion-app>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeMount, onMounted, onUnmounted, ref } from "vue";
-import { IonApp, IonRouterOutlet, loadingController } from "@ionic/vue";
-import { emitter, FastTravel, logger, translate, useSessionChangeAlert, useAppUpdate } from "@common"
+import { IonApp, IonToast, IonRouterOutlet, loadingController } from "@ionic/vue";
+import { buildAppUrl, emitter, FastTravel, logger, translate, useSessionChangeAlert, useAppUpdate } from "@common"
 import { Settings } from 'luxon'
 import { useAuth } from "@common/composables/useAuth";
 import { useUserStore } from "@/store/user";
@@ -20,6 +27,22 @@ const { isAuthenticated } = useAuth();
 // A login in another tab or app replaced the shared session cookies: ask the user to reload.
 useSessionChangeAlert();
 const userProfile = computed(() => useUserStore().getUserProfile)
+
+const inventoryUrl = buildAppUrl("inventory", "/transfers/orders");
+const noticeKey = "transfers.inventoryNoticeDismissed";
+const showInventoryNotice = ref(!sessionStorage.getItem(noticeKey));
+const inventoryNoticeButtons = [
+  { text: translate("Open Inventory"), handler: () => {
+    dismissInventoryNotice();
+    if (inventoryUrl) window.open(inventoryUrl, "_blank", "noopener");
+  } },
+  { text: translate("Dismiss"), role: "cancel", handler: dismissInventoryNotice },
+];
+
+function dismissInventoryNotice() {
+  showInventoryNotice.value = false;
+  sessionStorage.setItem(noticeKey, "true");
+}
 
 const loader = ref(null) as any
 
